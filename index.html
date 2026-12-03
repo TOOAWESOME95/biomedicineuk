@@ -416,6 +416,16 @@ h1 em,h2 em,.stars,.sv .price b,.price-xl b,.tr-prices div b,.rpanel.dk .stat-ro
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv,.fade-up,.hero h1 .line>span{opacity:1;transform:none}
 }
+/* medical notice popup */
+.notice{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(11,26,25,.62);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s}
+.notice.open{opacity:1;visibility:visible}
+.notice-card{width:100%;max-width:440px;background:var(--cream);color:var(--ink);border-radius:var(--radius);padding:32px 28px 28px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);transform:translateY(16px) scale(.98);transition:transform .5s var(--ease)}
+.notice.open .notice-card{transform:none}
+.notice-icon{width:52px;height:52px;margin:0 auto 16px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center}
+.notice-icon svg{width:24px;height:24px}
+.notice-card h2{font-size:1.6rem;margin-bottom:.5em}
+.notice-card p{color:var(--muted);margin-bottom:1.6em}
+.notice-card .btn{justify-content:center;width:100%;max-width:240px}
 </style>
 </head>
 <body>
@@ -1035,6 +1045,25 @@ addEventListener("scroll", () => { if (scrollY < innerHeight) heroImg.style.tran
   addEventListener("resize", size);
   addEventListener("pointermove", e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, {passive:true});
   size(); frame();
+})();
+</script>
+<div class="notice" id="medNotice" role="dialog" aria-modal="true" aria-labelledby="medNoticeTitle" aria-describedby="medNoticeText">
+  <div class="notice-card">
+    <div class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/></svg></div>
+    <h2 id="medNoticeTitle">Important information</h2>
+    <p id="medNoticeText">Please note that the information given on this website does not replace a consultation with a medical practitioner.</p>
+    <button type="button" class="btn btn-dark" id="medNoticeOk">I understand</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='bmuk-notice-ok', box=document.getElementById('medNotice'), ok=document.getElementById('medNoticeOk');
+  var seen=false; try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
+  if(seen){box.remove();return}
+  function close(){box.classList.remove('open');document.documentElement.style.overflow='';try{localStorage.setItem(KEY,'1')}catch(e){}setTimeout(function(){box.remove()},450)}
+  ok.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.isConnected)close()});
+  setTimeout(function(){box.classList.add('open');document.documentElement.style.overflow='hidden';ok.focus({preventScroll:true})},600);
 })();
 </script>
 </body>
